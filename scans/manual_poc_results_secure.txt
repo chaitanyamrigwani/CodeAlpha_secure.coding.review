@@ -1,0 +1,40 @@
+WARNING:securenotes:SECRET_KEY not set in environment - using a random ephemeral key (sessions will not survive a restart). Set SECRET_KEY for production.
+=== PoC 1: SQL Injection login bypass (FIX-03) ===
+INFO:securenotes:Failed login attempt for username=admin' -- 
+Status: 401 -> BLOCKED (401 expected)
+
+=== PoC 1b: legitimate login still works ===
+Status: 302 -> OK (302 redirect expected)
+
+=== PoC 2: Stored XSS payload now escaped (FIX-04) ===
+Raw <script> reflected: False | Escaped form present: True -> BLOCKED
+
+=== PoC 2b: New note WITHOUT csrf token is rejected (FIX-08) ===
+INFO:flask_wtf.csrf:The CSRF token is missing.
+Status: 400 -> BLOCKED (400 expected)
+
+=== PoC 3: IDOR blocked - user cannot read another user's note (FIX-05) ===
+Status: 404 -> BLOCKED (404 expected)
+
+=== PoC 4: /admin now requires is_admin flag (FIX-14) ===
+Status: 403 -> BLOCKED (403 expected)
+
+=== PoC 4b: admin CAN reach /admin ===
+Status: 200 -> OK (200 expected)
+
+=== PoC 5: Path traversal blocked on /download (FIX-10) ===
+Status: 404 leaked: False -> BLOCKED
+
+=== PoC 6: eval() injection blocked in /calc (FIX-12) ===
+INFO:securenotes:Rejected /calc expression: "__import__('os').popen('id').read()"
+Status: 400 Response body: b'Invalid expression' -> BLOCKED
+
+=== PoC 6b: legitimate calc still works ===
+2 + 3 * 4 = b'14' BROKEN
+
+=== PoC 7: Insecure deserialization blocked - malicious pickle rejected as invalid JSON (FIX-09) ===
+INFO:flask_wtf.csrf:The CSRF token is missing.
+Status: 400 pwned marker created: False -> BLOCKED
+
+=== PoC 8: weak MD5-style hash replaced with salted hash (FIX-02) ===
+Stored hash uses scrypt/pbkdf2 (not raw md5): True | sample: scrypt:32768:8:1$HzwLtfii4DGLLcYV$8ef3ee

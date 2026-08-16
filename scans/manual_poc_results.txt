@@ -1,0 +1,17 @@
+=== PoC 1: SQL Injection login bypass (VULN-03) ===
+Status: 302 -> redirected to dashboard means auth bypass
+
+=== PoC 2: Stored XSS payload accepted unsanitized (VULN-04) ===
+Payload reflected unescaped in HTML: True
+
+=== PoC 3: IDOR - user can read another user's note by id (VULN-05) ===
+Attacker (admin acct) fetched victim's private note id 2 -> contains 'bank pin': True
+
+=== PoC 4: Missing authorization on /admin (VULN-14) ===
+Non-admin user reached /admin panel, status: 200 contains admin username: True
+
+=== PoC 5: Path traversal on /download (VULN-10) ===
+Status: 200 leaked file outside uploads/: True
+
+=== PoC 6: eval() command injection in /calc (VULN-12) ===
+Response body: b'uid=0(root) gid=0(root) groups=0(root)\n'
